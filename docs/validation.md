@@ -1,5 +1,15 @@
 # From the drawing to live verification
 
+## Platform and evidence
+
+The original GNS3 diagram records the topology. The routing files were reconstructed from the lab blueprint with AI assistance and edited for consistency. The repository includes offline check results. Device exports, packet captures and live forwarding results are still needed to verify the implementation.
+
+The lab began on Junos Olive. The exact replacement image and release were not recorded in the available material. [Juniper vQFX](https://community.juniper.net/discussion/evpn-vxlan-on-vqfx-eve-ng-lab) serves as a design reference for the switching examples. The reference does not establish support for every symmetric IRB or Type 5 feature on a particular release.
+
+1. On each node, record the model and Junos release from `show version`. Compare them with the GNS3 appliance template and image filename.
+2. Match the original `em*` labels to data interfaces with `show interfaces terse`. Keep management interfaces separate.
+3. Validate the overlay on the identified release before combining it with the routing baseline. Check MAC-VRF support, gateway addressing and the forwarding path between APP-1 and APP-2.
+
 ## Resolve the AS labels first
 
 The image shows AS 65100 beside ISP-A-1 and both edges, AS 65200 beside ISP-B-1, and AS 65110 between the spines. Confirm the local and peer AS numbers at both ends before classifying any session. If ISP-A-1 and EDGE-1-1 both use 65100 without an override, the ordinary same-AS session would be iBGP. The drawing alone cannot establish the session type.

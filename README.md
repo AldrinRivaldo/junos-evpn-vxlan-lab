@@ -1,29 +1,33 @@
-# Junos lab | Dual-ISP WAN and EVPN–VXLAN fabric
+# Dual-ISP WAN and EVPN–VXLAN Fabric
 
 **Aldrin Rivaldo Kumakauw** · Telecommunication Engineering, Telkom University
 
-Two independent questions drive this GNS3 lab. Can the fabric retain a path between any two leaves after losing a spine? Can the WAN prefer ISP-A while keeping tenant routes out of provider advertisements?
+## Project overview
 
-**Evidence status** · Original topology, reconstructed Junos configuration and reproducible offline checks. No device exports or packet captures are included. The overlay is a design under review.
+This GNS3 lab connects two simulated ISPs to a Junos spine–leaf fabric. The edge routers use BGP local preference to favor ISP-A and export only the lab service prefix. Inside the fabric, OSPF connects the loopbacks used by the EVPN peers.
+
+The VXLAN design places tunnel endpoints on four leaves and separates production and management traffic into two VRFs. In the Python topology model, all six leaf pairs retain a path when either spine is removed.
 
 [Device configurations](configs/) · [WAN and overlay design](docs/design.md) · [Verification plan](docs/validation.md) · [Static audit](audit.py)
 
 ![GNS3 topology with two ISP nodes, two edges, two spines and four leaves](topology/gns3.png)
 
-## Reading the design
+## Lab platforms and roles
 
-| Layer | Nodes | Connections shown |
-| --- | ---: | --- |
-| ISP | 2 | Each provider has one connection to its corresponding edge. |
-| Edge | 2 | The edges connect to each other and each connects to both spines. |
-| Spine | 2 | Each spine connects to four leaves and both edges. |
-| Leaf | 4 | Each leaf has one link to each spine. |
+The lab started with **Junos Olive** for routing. **Juniper vQFX** is the reference platform for the QFX-style switching examples in this design. See the [platform verification notes](docs/validation.md#platform-and-evidence) for image and interface details.
+
+| Layer | Nodes | Junos configuration | Connections |
+| --- | ---: | --- | --- |
+| ISP | 2 | eBGP and simulated default routes | One edge per provider |
+| Edge | 2 | iBGP, eBGP and prefix filters | One ISP, the other edge and both spines |
+| Spine | 2 | OSPF and BGP EVPN route reflection | Both edges and all four leaves |
+| Leaf | 4 | OSPF and EVPN clients, with VXLAN VTEPs in the design | Both spines per leaf |
 
 The [link inventory](topology/links.csv) records all 15 links once. For example, traffic from LEAF-1-1 to LEAF-4-1 has two candidate paths of equal hop count. One crosses SPINE-1-1 and the other crosses SPINE-2-1. Each ISP has a single attachment, so losing its edge also removes that provider's only connection to the fabric.
 
 ## Reproduce the topology check
 
-Run from the repository root with Python 3.8 or later. The script uses only the standard library.
+Run from the repository root with Python 3.8 or later. Each script uses only the standard library.
 
 ```bash
 python3 audit.py
@@ -53,8 +57,6 @@ The original screenshot labels both edges AS 65100. The written plan and peer de
 
 The [audit output](docs/audit.txt) covers 15 paired links and 16 reciprocal BGP node pairs. The nine EVPN pairs consist of eight leaf–spine pairs plus one logical inter-spine session over OSPF. No direct spine cable is required.
 
-## Reproduction limits
+## Reproducing the lab
 
-The Junos files were reconstructed with AI assistance from the lab blueprint and edited for consistency. They need interface mapping and validation on the target image. The initial lab used Junos Olive. The replacement image is unconfirmed. The overlay examples use QFX-style syntax.
-
-Start with the [deployment notes](docs/design.md). Keep the archived examples separate from the routing baseline. Neither script connects to a router or validates Junos syntax.
+Start with the [routing baseline](configs/) and [deployment notes](docs/design.md). The [overlay and filter examples](reference/) document the proposed tenant services separately. Follow the [verification plan](docs/validation.md) to compare the offline results with live Junos behavior.
