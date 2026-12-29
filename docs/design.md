@@ -2,7 +2,7 @@
 
 ## Routing baseline
 
-The ten files in [configs](../configs/) contain candidate set commands. Before loading any file into a disposable lab, check the image with `show version` and map each GNS3 adapter to a data interface using `show interfaces terse`. The em labels represent the original plan. Preserve the management port. Use an existing initialized lab configuration, review `show | compare` and run `commit check` before committing any change.
+The [ten Junos files](../configs/) use the original GNS3 interface labels. Deployment requires a mapping from those labels to data ports on the selected image. The [platform checks](validation.md#platform-and-evidence) cover that mapping. The final configuration checks are `show | compare` and `commit check`.
 
 1. Establish /31 links and /32 loopbacks. Run OSPF area 0 only between leaves and spines. Check four full neighbors per spine and two per leaf.
 2. Bring up WAN BGP. The edges use static routes to one another's loopbacks over 172.16.0.4/31 and rewrite the iBGP next hop to self. Test 0.0.0.0/0 on EDGE-2 while both providers are up, then with ISP-A offline.
@@ -38,7 +38,7 @@ All four host subnets use /24. The planned route targets use target:65110 follow
 
 [Overlay excerpts](../reference/overlay.txt) combine an early default-switching design with symmetric IRB examples. They lack a verified MAC-VRF implementation. Use a supported virtual gateway with unique local IRB addresses on the two APP leaves or redesign around a single gateway. Never duplicate a plain gateway address on both leaves.
 
-[Filter excerpts](../reference/filters.txt) span several leaves. Review each filter on its ingress IRB before attachment. Their stateless rules require explicit return-path checks. An allow term cannot create a route between MGMT and PROD. Keep the VRFs isolated until the exact management destinations and return routes have been approved. The broad /16 example includes infrastructure addresses and needs narrowing.
+The [filter examples](../reference/filters.txt) apply to ingress IRBs. Stateless filters require explicit return-path rules. MGMT and PROD remain separate routing domains. The illustrative /16 includes infrastructure addresses and is too broad for a management allowlist.
 
 ## Platform references
 

@@ -4,9 +4,9 @@
 
 ## Project overview
 
-This GNS3 lab connects two simulated ISPs to a Junos spine–leaf fabric. The edge routers use BGP local preference to favor ISP-A and export only the lab service prefix. Inside the fabric, OSPF connects the loopbacks used by the EVPN peers.
+The GNS3 topology connects two simulated ISPs to a fabric with two spines and four leaves. The Junos configurations give ISP-A a higher BGP local preference and restrict provider advertisements to `203.0.113.0/24`. OSPF provides the underlay for EVPN peering.
 
-The VXLAN design places tunnel endpoints on four leaves and separates production and management traffic into two VRFs. In the Python topology model, all six leaf pairs retain a path when either spine is removed.
+The Python model retained a two-link path for all six leaf pairs after either spine was removed. The proposed EVPN–VXLAN overlay places a VTEP on each leaf and separates production and management traffic into two VRFs.
 
 [Device configurations](configs/) · [WAN and overlay design](docs/design.md) · [Verification plan](docs/validation.md) · [Static audit](audit.py)
 
@@ -14,7 +14,7 @@ The VXLAN design places tunnel endpoints on four leaves and separates production
 
 ## Lab platforms and roles
 
-The lab started with **Junos Olive** for routing. **Juniper vQFX** is the reference platform for the QFX-style switching examples in this design. See the [platform verification notes](docs/validation.md#platform-and-evidence) for image and interface details.
+The routing lab began on Junos Olive. The switching design uses Juniper vQFX as a [platform reference](docs/validation.md#platform-and-evidence).
 
 | Layer | Nodes | Junos configuration | Connections |
 | --- | ---: | --- | --- |
@@ -57,6 +57,6 @@ The original screenshot labels both edges AS 65100. The written plan and peer de
 
 The [audit output](docs/audit.txt) covers 15 paired links and 16 reciprocal BGP node pairs. The nine EVPN pairs consist of eight leaf–spine pairs plus one logical inter-spine session over OSPF. No direct spine cable is required.
 
-## Reproducing the lab
+## Tenant services
 
-Start with the [routing baseline](configs/) and [deployment notes](docs/design.md). The [overlay and filter examples](reference/) document the proposed tenant services separately. Follow the [verification plan](docs/validation.md) to compare the offline results with live Junos behavior.
+The [overlay and filter examples](reference/) describe proposed tenant services. The [validation matrix](docs/validation.md) covers control-plane state, forwarding and access policies.

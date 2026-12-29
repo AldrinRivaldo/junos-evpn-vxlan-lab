@@ -1,22 +1,22 @@
-# From the drawing to live verification
+# Junos validation plan
 
 ## Platform and evidence
 
-The original GNS3 diagram records the topology. The routing files were reconstructed from the lab blueprint with AI assistance and edited for consistency. The repository includes offline check results. Device exports, packet captures and live forwarding results are still needed to verify the implementation.
+The GNS3 diagram is the source for the topology model. The Junos files were reconstructed from the design with AI assistance. The recorded results cover configuration consistency and graph connectivity. Live forwarding and EVPN learning remain unverified.
 
-The lab began on Junos Olive. The exact replacement image and release were not recorded in the available material. [Juniper vQFX](https://community.juniper.net/discussion/evpn-vxlan-on-vqfx-eve-ng-lab) serves as a design reference for the switching examples. The reference does not establish support for every symmetric IRB or Type 5 feature on a particular release.
+The original routing platform was Junos Olive. The replacement image and release are undocumented. [Juniper vQFX](https://community.juniper.net/discussion/evpn-vxlan-on-vqfx-eve-ng-lab) is a reference for the switching design. Symmetric IRB and Type 5 support depend on the selected release.
 
 1. On each node, record the model and Junos release from `show version`. Compare them with the GNS3 appliance template and image filename.
 2. Match the original `em*` labels to data interfaces with `show interfaces terse`. Keep management interfaces separate.
 3. Validate the overlay on the identified release before combining it with the routing baseline. Check MAC-VRF support, gateway addressing and the forwarding path between APP-1 and APP-2.
 
-## Resolve the AS labels first
+## BGP autonomous systems
 
-The image shows AS 65100 beside ISP-A-1 and both edges, AS 65200 beside ISP-B-1, and AS 65110 between the spines. Confirm the local and peer AS numbers at both ends before classifying any session. If ISP-A-1 and EDGE-1-1 both use 65100 without an override, the ordinary same-AS session would be iBGP. The drawing alone cannot establish the session type.
+The drawing labels the edges and ISP-A as AS 65100. The configuration uses AS 65000 at both edges and AS 65100 at ISP-A, making the provider session external. ISP-B uses AS 65200 and the fabric uses AS 65110.
 
-## Evidence to collect from the original lab
+## Control-plane and forwarding checks
 
-Use the actual device names and prefixes. These are proposed checks. Command availability depends on the Junos image and release.
+The following checks apply to a running lab. Command availability varies by Junos release.
 
 | Question | Evidence | What to look for |
 | --- | --- | --- |
@@ -32,13 +32,11 @@ Use the actual device names and prefixes. These are proposed checks. Command ava
 2. Start a timestamped ping and record the forwarding entry for the remote VTEP.
 3. Stop one spine in GNS3. Record the surviving next hop and count lost replies.
 4. Restore the spine and verify the baseline has returned before testing the second spine.
-5. Record the ping interval alongside loss counts. Keep observed results separate from the graph model.
+5. Record the ping interval alongside loss counts.
 
-Remove credentials, private keys, device serial numbers and unrelated personal information from any published evidence.
+## Service acceptance criteria
 
-## Acceptance tests for this plan
-
-Run the service tests only after implementing the overlay and filters. Record actual results separately. Confirm that the destination service is listening and reachable from an allowed source before interpreting a denial.
+The service tests require an active overlay, attached filters and a working service. A successful connection from an allowed source establishes the control case for each denied flow.
 
 | Observation point | Check | Expected outcome |
 | --- | --- | --- |
