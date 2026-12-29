@@ -1,0 +1,19 @@
+set system host-name ISP-B
+set interfaces em0 description "TO-EDGE-2"
+set interfaces em0 unit 0 family inet address 172.16.0.2/31
+set interfaces lo0 unit 0 family inet address 192.0.2.2/32
+set routing-options autonomous-system 65200
+set routing-options static route 0.0.0.0/0 discard
+set policy-options policy-statement EDGE2-IN term ALLOW-SERVICE from prefix-list EDGE2-PUBLIC
+set policy-options policy-statement EDGE2-IN term ALLOW-SERVICE then accept
+set policy-options policy-statement EDGE2-IN term DENY-REST then reject
+set policy-options policy-statement EDGE2-OUT term DEFAULT-ONLY from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement EDGE2-OUT term DEFAULT-ONLY then accept
+set policy-options policy-statement EDGE2-OUT term DENY-REST then reject
+set protocols bgp group EDGE2 type external
+set protocols bgp group EDGE2 peer-as 65000
+set protocols bgp group EDGE2 local-address 172.16.0.2
+set protocols bgp group EDGE2 import EDGE2-IN
+set protocols bgp group EDGE2 export EDGE2-OUT
+set protocols bgp group EDGE2 neighbor 172.16.0.3
+set policy-options prefix-list EDGE2-PUBLIC 203.0.113.0/24

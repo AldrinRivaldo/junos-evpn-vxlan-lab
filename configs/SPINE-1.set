@@ -1,0 +1,43 @@
+set system host-name SPINE-1
+set interfaces em0 description "TO-LEAF-1"
+set interfaces em0 unit 0 family inet address 10.10.0.0/31
+set interfaces em1 description "TO-LEAF-2"
+set interfaces em1 unit 0 family inet address 10.10.0.2/31
+set interfaces em2 description "TO-LEAF-3"
+set interfaces em2 unit 0 family inet address 10.10.0.4/31
+set interfaces em3 description "TO-LEAF-4"
+set interfaces em3 unit 0 family inet address 10.10.0.6/31
+set interfaces em4 description "TO-EDGE-1"
+set interfaces em4 unit 0 family inet address 172.16.1.1/31
+set interfaces em5 description "TO-EDGE-2"
+set interfaces em5 unit 0 family inet address 172.16.1.5/31
+set interfaces lo0 unit 0 family inet address 10.255.1.1/32
+set routing-options autonomous-system 65110
+set routing-options router-id 10.255.1.1
+set protocols ospf area 0.0.0.0 interface em0.0 interface-type p2p
+set protocols ospf area 0.0.0.0 interface em1.0 interface-type p2p
+set protocols ospf area 0.0.0.0 interface em2.0 interface-type p2p
+set protocols ospf area 0.0.0.0 interface em3.0 interface-type p2p
+set protocols ospf area 0.0.0.0 interface lo0.0 passive
+set policy-options policy-statement EDGE-IN term DEFAULT from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement EDGE-IN term DEFAULT then accept
+set policy-options policy-statement EDGE-IN term DENY-REST then reject
+set policy-options policy-statement EDGE-OUT term DENY-REST then reject
+set protocols bgp group EDGE type external
+set protocols bgp group EDGE peer-as 65000
+set protocols bgp group EDGE import EDGE-IN
+set protocols bgp group EDGE export EDGE-OUT
+set protocols bgp group EDGE neighbor 172.16.1.0
+set protocols bgp group EDGE neighbor 172.16.1.4
+set protocols bgp group EVPN-CLIENTS type internal
+set protocols bgp group EVPN-CLIENTS local-address 10.255.1.1
+set protocols bgp group EVPN-CLIENTS family evpn signaling
+set protocols bgp group EVPN-CLIENTS cluster 10.255.1.1
+set protocols bgp group EVPN-CLIENTS neighbor 10.255.1.11
+set protocols bgp group EVPN-CLIENTS neighbor 10.255.1.12
+set protocols bgp group EVPN-CLIENTS neighbor 10.255.1.13
+set protocols bgp group EVPN-CLIENTS neighbor 10.255.1.14
+set protocols bgp group SPINE-PEER type internal
+set protocols bgp group SPINE-PEER local-address 10.255.1.1
+set protocols bgp group SPINE-PEER family evpn signaling
+set protocols bgp group SPINE-PEER neighbor 10.255.1.2

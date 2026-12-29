@@ -1,0 +1,4 @@
+10 nodes | 15 links
+Spine removed: none | 6 leaf pairs | 2 two-link path(s) per pair
+Spine removed: SPINE-1-1 | 6 leaf pairs | 1 two-link path(s) per pair
+Spine removed: SPINE-2-1 | 6 leaf pairs | 1 two-link path(s) per pair

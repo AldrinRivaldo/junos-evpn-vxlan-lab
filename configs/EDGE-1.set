@@ -1,0 +1,50 @@
+set system host-name EDGE-1
+set interfaces em0 description "TO-ISP-A"
+set interfaces em0 unit 0 family inet address 172.16.0.1/31
+set interfaces em1 description "TO-EDGE-2"
+set interfaces em1 unit 0 family inet address 172.16.0.4/31
+set interfaces em2 description "TO-SPINE-1"
+set interfaces em2 unit 0 family inet address 172.16.1.0/31
+set interfaces em3 description "TO-SPINE-2"
+set interfaces em3 unit 0 family inet address 172.16.1.2/31
+set interfaces lo0 unit 0 family inet address 10.255.0.1/32
+set routing-options autonomous-system 65000
+set routing-options router-id 10.255.0.1
+set routing-options static route 203.0.113.0/24 discard
+set policy-options prefix-list PUBLIC-SERVICE 203.0.113.0/24
+set policy-options policy-statement ISP-A-IN term DEFAULT from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement ISP-A-IN term DEFAULT then local-preference 200
+set policy-options policy-statement ISP-A-IN term DEFAULT then accept
+set policy-options policy-statement ISP-A-IN term DENY-REST then reject
+set policy-options policy-statement ISP-A-OUT term PUBLIC from prefix-list PUBLIC-SERVICE
+set policy-options policy-statement ISP-A-OUT term PUBLIC then accept
+set policy-options policy-statement ISP-A-OUT term DENY-REST then reject
+set policy-options policy-statement EDGE-IBGP-IN term DEFAULT from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement EDGE-IBGP-IN term DEFAULT then accept
+set policy-options policy-statement EDGE-IBGP-IN term DENY-REST then reject
+set policy-options policy-statement EDGE-IBGP-OUT term DEFAULT from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement EDGE-IBGP-OUT term DEFAULT then next-hop self
+set policy-options policy-statement EDGE-IBGP-OUT term DEFAULT then accept
+set policy-options policy-statement EDGE-IBGP-OUT term DENY-REST then reject
+set policy-options policy-statement SPINE-IN term DENY-REST then reject
+set policy-options policy-statement SPINE-OUT term DEFAULT from route-filter 0.0.0.0/0 exact
+set policy-options policy-statement SPINE-OUT term DEFAULT then accept
+set policy-options policy-statement SPINE-OUT term DENY-REST then reject
+set protocols bgp group ISP-A type external
+set protocols bgp group ISP-A peer-as 65100
+set protocols bgp group ISP-A local-address 172.16.0.1
+set protocols bgp group ISP-A import ISP-A-IN
+set protocols bgp group ISP-A export ISP-A-OUT
+set protocols bgp group ISP-A neighbor 172.16.0.0
+set protocols bgp group EDGE-IBGP type internal
+set protocols bgp group EDGE-IBGP local-address 10.255.0.1
+set protocols bgp group EDGE-IBGP import EDGE-IBGP-IN
+set protocols bgp group EDGE-IBGP export EDGE-IBGP-OUT
+set protocols bgp group EDGE-IBGP neighbor 10.255.0.2
+set protocols bgp group SPINES type external
+set protocols bgp group SPINES peer-as 65110
+set protocols bgp group SPINES import SPINE-IN
+set protocols bgp group SPINES export SPINE-OUT
+set protocols bgp group SPINES neighbor 172.16.1.1
+set protocols bgp group SPINES neighbor 172.16.1.3
+set routing-options static route 10.255.0.2/32 next-hop 172.16.0.5

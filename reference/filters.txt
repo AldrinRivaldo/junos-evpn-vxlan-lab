@@ -1,0 +1,52 @@
+# Historical design excerpts only. Incomplete and cross-device. Do not load.
+set firewall family inet filter APP-IN term APP-TO-WEB from source-address 10.10.10.0/24
+set firewall family inet filter APP-IN term APP-TO-WEB from destination-address 10.10.20.0/24
+set firewall family inet filter APP-IN term APP-TO-WEB from protocol tcp
+set firewall family inet filter APP-IN term APP-TO-WEB from destination-port 8443
+set firewall family inet filter APP-IN term APP-TO-WEB then count APP_TO_WEB_ALLOWED
+set firewall family inet filter APP-IN term APP-TO-WEB then accept
+set firewall family inet filter APP-IN term APP-TO-DATABASE from destination-address 10.10.30.0/24
+set firewall family inet filter APP-IN term APP-TO-DATABASE then count APP_TO_DB_DENIED
+set firewall family inet filter APP-IN term APP-TO-DATABASE then discard
+set firewall family inet filter APP-IN term DEFAULT-DENY then count APP_DEFAULT_DENY
+set firewall family inet filter APP-IN term DEFAULT-DENY then discard
+set interfaces irb unit 110 family inet filter input APP-IN
+set firewall family inet filter WEB-IN term WEB-REPLY-TO-APP from source-address 10.10.20.0/24
+set firewall family inet filter WEB-IN term WEB-REPLY-TO-APP from destination-address 10.10.10.0/24
+set firewall family inet filter WEB-IN term WEB-REPLY-TO-APP from protocol tcp
+set firewall family inet filter WEB-IN term WEB-REPLY-TO-APP from source-port 8443
+set firewall family inet filter WEB-IN term WEB-REPLY-TO-APP then count WEB_REPLY_TO_APP
+set firewall family inet filter WEB-IN term WEB-REPLY-TO-APP then accept
+set firewall family inet filter WEB-IN term WEB-TO-DATABASE from source-address 10.10.20.0/24
+set firewall family inet filter WEB-IN term WEB-TO-DATABASE from destination-address 10.10.30.0/24
+set firewall family inet filter WEB-IN term WEB-TO-DATABASE from protocol tcp
+set firewall family inet filter WEB-IN term WEB-TO-DATABASE from destination-port 5432
+set firewall family inet filter WEB-IN term WEB-TO-DATABASE then count WEB_TO_DB_ALLOWED
+set firewall family inet filter WEB-IN term WEB-TO-DATABASE then accept
+set firewall family inet filter WEB-IN term DEFAULT-DENY then count WEB_DEFAULT_DENY
+set firewall family inet filter WEB-IN term DEFAULT-DENY then discard
+set interfaces irb unit 120 family inet filter input WEB-IN
+set firewall family inet filter DATABASE-IN term DB-REPLY-TO-WEB from source-address 10.10.30.0/24
+set firewall family inet filter DATABASE-IN term DB-REPLY-TO-WEB from destination-address 10.10.20.0/24
+set firewall family inet filter DATABASE-IN term DB-REPLY-TO-WEB from protocol tcp
+set firewall family inet filter DATABASE-IN term DB-REPLY-TO-WEB from source-port 5432
+set firewall family inet filter DATABASE-IN term DB-REPLY-TO-WEB then count DB_REPLY_TO_WEB
+set firewall family inet filter DATABASE-IN term DB-REPLY-TO-WEB then accept
+set firewall family inet filter DATABASE-IN term DEFAULT-DENY then count DATABASE_DEFAULT_DENY
+set firewall family inet filter DATABASE-IN term DEFAULT-DENY then discard
+set interfaces irb unit 130 family inet filter input DATABASE-IN
+set interfaces em3 description "TO-ADMIN"
+set interfaces em3 unit 0 family ethernet-switching interface-mode access
+set interfaces em3 unit 0 family ethernet-switching vlan members MANAGEMENT
+set interfaces irb unit 140 family inet address 10.10.40.1/24
+set vlans MANAGEMENT vlan-id 140
+set vlans MANAGEMENT l3-interface irb.140
+set vlans MANAGEMENT vxlan vni 10140
+set routing-instances MGMT interface irb.140
+set firewall family inet filter MGMT-IN term ADMIN-TO-PROD from source-address 10.10.40.10/32
+set firewall family inet filter MGMT-IN term ADMIN-TO-PROD from destination-address 10.10.0.0/16
+set firewall family inet filter MGMT-IN term ADMIN-TO-PROD then count ADMIN_TO_PROD
+set firewall family inet filter MGMT-IN term ADMIN-TO-PROD then accept
+set firewall family inet filter MGMT-IN term DEFAULT-DENY then count MGMT_DEFAULT_DENY
+set firewall family inet filter MGMT-IN term DEFAULT-DENY then discard
+set interfaces irb unit 140 family inet filter input MGMT-IN

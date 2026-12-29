@@ -1,0 +1,2 @@
+10 nodes | 15 paired /31 links match drawing | 40 unique addresses
+16 reciprocal BGP pairs by node | 9 EVPN pairs | static checks only

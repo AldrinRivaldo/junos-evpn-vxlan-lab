@@ -1,0 +1,7 @@
+*.key
+*.pem
+.env
+__pycache__/
+*.qcow2
+*.vmdk
+*.img
